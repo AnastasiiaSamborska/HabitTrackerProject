@@ -31,7 +31,6 @@ export default function HabitDetailsScreen() {
         style: "destructive",
         onPress: () => {
           deleteHabit(habit.id);
-
           router.back();
         },
       },
@@ -58,6 +57,10 @@ export default function HabitDetailsScreen() {
         <Text style={styles.infoText}>
           Completed today: {habit.completedToday ? "Yes" : "No"}
         </Text>
+
+        <Text style={styles.infoText}>
+          Daily reminder: {habit.reminderTime || "Not set"}
+        </Text>
       </View>
 
       <Pressable
@@ -67,6 +70,20 @@ export default function HabitDetailsScreen() {
         <Text style={styles.buttonText}>
           {habit.completedToday ? "Undo Completion" : "Complete Today"}
         </Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.editButton}
+        onPress={() =>
+          router.push({
+            pathname: "/edit-habit/[id]",
+            params: {
+              id: habit.id,
+            },
+          })
+        }
+      >
+        <Text style={styles.buttonText}>Edit Habit</Text>
       </Pressable>
 
       <Pressable style={styles.deleteButton} onPress={handleDelete}>
@@ -108,6 +125,14 @@ const styles = StyleSheet.create({
 
   completeButton: {
     backgroundColor: "#4CAF50",
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
+  editButton: {
+    backgroundColor: "#2196F3",
     padding: 16,
     borderRadius: 12,
     alignItems: "center",

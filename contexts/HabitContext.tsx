@@ -5,8 +5,13 @@ import { Habit, HabitData } from "@/types/habit";
 
 interface HabitContextType {
   habits: Habit[];
+
   addHabit: (data: HabitData) => boolean;
+
+  updateHabit: (id: string, data: HabitData) => boolean;
+
   deleteHabit: (id: string) => void;
+
   toggleHabitCompletion: (id: string) => void;
 }
 
@@ -18,6 +23,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function fetchHabits() {
       const storedHabits = await loadHabits();
+
       setHabits(storedHabits);
     }
 
@@ -40,19 +46,55 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
     const newHabit: Habit = {
       id: Date.now().toString(),
+
       title: data.title,
+
       description: data.description,
+
       createdAt: new Date().toISOString(),
 
       currentStreak: 0,
+
       longestStreak: 0,
 
       completedToday: false,
 
       completionDates: [],
+
+      reminderTime: data.reminderTime,
     };
 
     setHabits((prev) => [...prev, newHabit]);
+
+    return true;
+  };
+
+  const updateHabit = (id: string, data: HabitData): boolean => {
+    const duplicateHabit = habits.find(
+      (habit) =>
+        habit.id !== id &&
+        habit.title.trim().toLowerCase() === data.title.trim().toLowerCase(),
+    );
+
+    if (duplicateHabit) {
+      return false;
+    }
+
+    setHabits((prev) =>
+      prev.map((habit) =>
+        habit.id === id
+          ? {
+              ...habit,
+
+              title: data.title,
+
+              description: data.description,
+
+              reminderTime: data.reminderTime,
+            }
+          : habit,
+      ),
+    );
 
     return true;
   };
@@ -73,8 +115,11 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
         if (habit.completedToday) {
           return {
             ...habit,
+
             completedToday: false,
+
             currentStreak: Math.max(0, habit.currentStreak - 1),
+
             completionDates: habit.completionDates.filter(
               (date) => date !== today,
             ),
@@ -85,9 +130,13 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
         return {
           ...habit,
+
           completedToday: true,
+
           currentStreak: newStreak,
+
           longestStreak: Math.max(habit.longestStreak, newStreak),
+
           completionDates: [...habit.completionDates, today],
         };
       }),
@@ -99,6 +148,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
       value={{
         habits,
         addHabit,
+        updateHabit,
         deleteHabit,
         toggleHabitCompletion,
       }}

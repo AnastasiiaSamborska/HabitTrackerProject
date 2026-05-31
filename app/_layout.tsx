@@ -35,6 +35,13 @@ export default function RootLayout() {
         />
 
         <Stack.Screen
+          name="edit-habit/[id]"
+          options={{
+            title: "Edit Habit",
+          }}
+        />
+
+        <Stack.Screen
           name="habit/[id]"
           options={{
             title: "Habit Details",

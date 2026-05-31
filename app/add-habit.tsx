@@ -10,6 +10,10 @@ import {
 } from "react-native";
 
 import { useHabits } from "@/contexts/HabitContext";
+import {
+  requestNotificationPermission,
+  scheduleHabitNotification,
+} from "@/services/notification";
 
 export default function AddHabitScreen() {
   const router = useRouter();
@@ -18,8 +22,9 @@ export default function AddHabitScreen() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [reminderTime, setReminderTime] = useState("");
 
-  const handleAddHabit = () => {
+  const handleAddHabit = async () => {
     if (!title.trim()) {
       Alert.alert("Error", "Habit title is required");
 
@@ -29,6 +34,7 @@ export default function AddHabitScreen() {
     const added = addHabit({
       title,
       description,
+      reminderTime,
     });
 
     if (!added) {
@@ -38,6 +44,14 @@ export default function AddHabitScreen() {
       );
 
       return;
+    }
+
+    if (reminderTime.trim()) {
+      const granted = await requestNotificationPermission();
+
+      if (granted) {
+        await scheduleHabitNotification(title, reminderTime);
+      }
     }
 
     Alert.alert("Success", "Habit created successfully.");
@@ -62,6 +76,13 @@ export default function AddHabitScreen() {
         value={description}
         onChangeText={setDescription}
         multiline
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Reminder time (e.g. 20:00)"
+        value={reminderTime}
+        onChangeText={setReminderTime}
       />
 
       <Pressable style={styles.button} onPress={handleAddHabit}>
