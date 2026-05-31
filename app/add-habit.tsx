@@ -22,13 +22,25 @@ export default function AddHabitScreen() {
   const handleAddHabit = () => {
     if (!title.trim()) {
       Alert.alert("Error", "Habit title is required");
+
       return;
     }
 
-    addHabit({
+    const added = addHabit({
       title,
       description,
     });
+
+    if (!added) {
+      Alert.alert(
+        "Habit already exists",
+        "A habit with this title already exists.",
+      );
+
+      return;
+    }
+
+    Alert.alert("Success", "Habit created successfully.");
 
     router.back();
   };

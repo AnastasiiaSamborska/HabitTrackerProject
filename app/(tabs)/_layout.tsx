@@ -19,6 +19,16 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
+        name="catalog"
+        options={{
+          title: "Catalog",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="library" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
         name="statistics"
         options={{
           title: "Statistics",

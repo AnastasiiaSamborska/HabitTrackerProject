@@ -34,7 +34,7 @@ export default function StatisticsScreen() {
       </SafeAreaView>
 
       <SafeAreaView style={styles.card}>
-        <Text style={styles.label}> Best Streak</Text>
+        <Text style={styles.label}> Longest Streak</Text>
 
         <Text style={styles.value}>{longestStreak}</Text>
       </SafeAreaView>

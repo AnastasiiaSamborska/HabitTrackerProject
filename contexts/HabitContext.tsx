@@ -5,7 +5,7 @@ import { Habit, HabitData } from "@/types/habit";
 
 interface HabitContextType {
   habits: Habit[];
-  addHabit: (data: HabitData) => void;
+  addHabit: (data: HabitData) => boolean;
   deleteHabit: (id: string) => void;
   toggleHabitCompletion: (id: string) => void;
 }
@@ -28,7 +28,16 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     saveHabits(habits);
   }, [habits]);
 
-  const addHabit = (data: HabitData) => {
+  const addHabit = (data: HabitData): boolean => {
+    const alreadyExists = habits.some(
+      (habit) =>
+        habit.title.trim().toLowerCase() === data.title.trim().toLowerCase(),
+    );
+
+    if (alreadyExists) {
+      return false;
+    }
+
     const newHabit: Habit = {
       id: Date.now().toString(),
       title: data.title,
@@ -44,6 +53,8 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     };
 
     setHabits((prev) => [...prev, newHabit]);
+
+    return true;
   };
 
   const deleteHabit = (id: string) => {
