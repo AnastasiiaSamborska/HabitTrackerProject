@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
+import { loadHabits, saveHabits } from "@/services/storage";
 import { Habit, HabitData } from "@/types/habit";
 
 interface HabitContextType {
@@ -13,6 +14,19 @@ const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
 export function HabitProvider({ children }: { children: React.ReactNode }) {
   const [habits, setHabits] = useState<Habit[]>([]);
+
+  useEffect(() => {
+    async function fetchHabits() {
+      const storedHabits = await loadHabits();
+      setHabits(storedHabits);
+    }
+
+    fetchHabits();
+  }, []);
+
+  useEffect(() => {
+    saveHabits(habits);
+  }, [habits]);
 
   const addHabit = (data: HabitData) => {
     const newHabit: Habit = {
