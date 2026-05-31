@@ -1,31 +1,25 @@
+import { useHabits } from "@/contexts/HabitContext";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useHabits } from "@/contexts/HabitContext";
-
 export default function HabitDetailsScreen() {
   const { id } = useLocalSearchParams();
-
   const router = useRouter();
-
   const { habits, deleteHabit, toggleHabitCompletion } = useHabits();
-
   const habit = habits.find((habit) => habit.id === id);
 
   if (!habit) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>Habit not found</Text>
+        {" "}
+        <Text style={styles.title}>Habit not found</Text>{" "}
       </View>
     );
   }
 
   const handleDelete = () => {
     Alert.alert("Delete Habit", "Are you sure you want to delete this habit?", [
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
+      { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
@@ -40,7 +34,6 @@ export default function HabitDetailsScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{habit.title}</Text>
-
       <Text style={styles.description}>
         {habit.description || "No description"}
       </Text>
@@ -71,58 +64,34 @@ export default function HabitDetailsScreen() {
           {habit.completedToday ? "Undo Completion" : "Complete Today"}
         </Text>
       </Pressable>
-
       <Pressable
         style={styles.editButton}
         onPress={() =>
           router.push({
             pathname: "/edit-habit/[id]",
-            params: {
-              id: habit.id,
-            },
+            params: { id: habit.id },
           })
         }
       >
         <Text style={styles.buttonText}>Edit Habit</Text>
       </Pressable>
-
       <Pressable style={styles.deleteButton} onPress={handleDelete}>
         <Text style={styles.buttonText}>Delete Habit</Text>
       </Pressable>
     </View>
   );
 }
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-  },
-
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 12,
-  },
-
-  description: {
-    fontSize: 16,
-    color: "#666",
-    marginBottom: 20,
-  },
-
+  container: { flex: 1, padding: 20 },
+  title: { fontSize: 28, fontWeight: "bold", marginBottom: 12 },
+  description: { fontSize: 16, color: "#666", marginBottom: 20 },
   infoCard: {
     backgroundColor: "#f5f5f5",
     padding: 16,
     borderRadius: 12,
     marginBottom: 24,
   },
-
-  infoText: {
-    fontSize: 16,
-    marginBottom: 8,
-  },
-
+  infoText: { fontSize: 16, marginBottom: 8 },
   completeButton: {
     backgroundColor: "#4CAF50",
     padding: 16,
@@ -130,7 +99,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
-
   editButton: {
     backgroundColor: "#2196F3",
     padding: 16,
@@ -138,17 +106,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
-
   deleteButton: {
     backgroundColor: "#E53935",
     padding: 16,
     borderRadius: 12,
     alignItems: "center",
   },
-
-  buttonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+  buttonText: { color: "white", fontSize: 16, fontWeight: "bold" },
 });

@@ -10,10 +10,13 @@ import {
 } from "react-native";
 
 import { useHabits } from "@/contexts/HabitContext";
+
+/*
 import {
   requestNotificationPermission,
   scheduleHabitNotification,
 } from "@/services/notification";
+ */
 
 export default function AddHabitScreen() {
   const router = useRouter();
@@ -24,7 +27,7 @@ export default function AddHabitScreen() {
   const [description, setDescription] = useState("");
   const [reminderTime, setReminderTime] = useState("");
 
-  const handleAddHabit = async () => {
+  const handleAddHabit = () => {
     if (!title.trim()) {
       Alert.alert("Error", "Habit title is required");
 
@@ -44,14 +47,6 @@ export default function AddHabitScreen() {
       );
 
       return;
-    }
-
-    if (reminderTime.trim()) {
-      const granted = await requestNotificationPermission();
-
-      if (granted) {
-        await scheduleHabitNotification(title, reminderTime);
-      }
     }
 
     Alert.alert("Success", "Habit created successfully.");
