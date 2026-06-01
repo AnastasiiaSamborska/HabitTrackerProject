@@ -3,6 +3,8 @@ import { warningFeedback } from "@/services/haptics";
 
 import { useRouter } from "expo-router";
 
+import { useState } from "react";
+
 import {
   Alert,
   FlatList,
@@ -10,6 +12,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 
@@ -24,6 +27,23 @@ export default function HomeScreen() {
   const router = useRouter();
 
   const { habits, deleteHabit, loading, error } = useHabits();
+
+  const [search, setSearch] = useState("");
+
+  const [filter, setFilter] = useState<"all" | "completed" | "active">("all");
+
+  const filteredHabits = habits.filter((habit) => {
+    const matchesSearch = habit.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesFilter =
+      filter === "all" ||
+      (filter === "completed" && habit.completedToday) ||
+      (filter === "active" && !habit.completedToday);
+
+    return matchesSearch && matchesFilter;
+  });
 
   const handleDelete = (id: string) => {
     warningFeedback();
@@ -64,13 +84,50 @@ export default function HomeScreen() {
           <>
             <Text style={styles.title}>My Habits</Text>
 
-            {habits.length === 0 ? (
-              <Text style={styles.emptyText}>
-                No habits yet. Create your first habit!
-              </Text>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search habits..."
+              value={search}
+              onChangeText={setSearch}
+            />
+
+            <View style={styles.filterRow}>
+              <Pressable
+                style={[
+                  styles.filterButton,
+                  filter === "all" && styles.activeFilter,
+                ]}
+                onPress={() => setFilter("all")}
+              >
+                <Text style={styles.filterText}>All</Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.filterButton,
+                  filter === "completed" && styles.activeFilter,
+                ]}
+                onPress={() => setFilter("completed")}
+              >
+                <Text style={styles.filterText}>Completed</Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.filterButton,
+                  filter === "active" && styles.activeFilter,
+                ]}
+                onPress={() => setFilter("active")}
+              >
+                <Text style={styles.filterText}>Active</Text>
+              </Pressable>
+            </View>
+
+            {filteredHabits.length === 0 ? (
+              <Text style={styles.emptyText}>No habits found</Text>
             ) : (
               <FlatList
-                data={habits}
+                data={filteredHabits}
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.list}
                 renderItem={({ item }) => (
@@ -128,7 +185,37 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginTop: 10,
-    marginBottom: 25,
+    marginBottom: 20,
+  },
+
+  searchInput: {
+    backgroundColor: "white",
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 12,
+    fontSize: 16,
+  },
+
+  filterRow: {
+    flexDirection: "row",
+    marginBottom: 16,
+  },
+
+  filterButton: {
+    flex: 1,
+    backgroundColor: "white",
+    padding: 10,
+    marginHorizontal: 4,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+
+  activeFilter: {
+    backgroundColor: "#4CAF50",
+  },
+
+  filterText: {
+    fontWeight: "bold",
   },
 
   centerText: {
