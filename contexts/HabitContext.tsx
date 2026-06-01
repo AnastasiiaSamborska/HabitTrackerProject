@@ -105,9 +105,9 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     const newHabit: Habit = {
       id: Date.now().toString(),
 
-      title: data.title,
+      title: data.title.trim(),
 
-      description: data.description,
+      description: data.description?.trim(),
 
       createdAt: new Date().toISOString(),
 
@@ -119,7 +119,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
       completionDates: [],
 
-      reminderTime: data.reminderTime,
+      reminderTime: data.reminderTime?.trim(),
 
       image: data.image,
     };
@@ -146,11 +146,11 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
           ? {
               ...habit,
 
-              title: data.title,
+              title: data.title.trim(),
 
-              description: data.description,
+              description: data.description?.trim(),
 
-              reminderTime: data.reminderTime,
+              reminderTime: data.reminderTime?.trim(),
 
               image: data.image,
             }

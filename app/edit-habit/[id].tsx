@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+
 import {
   Alert,
   Image,
@@ -13,6 +14,8 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 import { useHabits } from "@/contexts/HabitContext";
+
+import { validateHabit } from "@/utils/validation";
 
 export default function EditHabitScreen() {
   const { id } = useLocalSearchParams();
@@ -62,16 +65,21 @@ export default function EditHabitScreen() {
   };
 
   const handleSave = () => {
-    if (!title.trim()) {
-      Alert.alert("Error", "Habit title is required");
+    const validation = validateHabit(title, description, reminderTime);
+
+    if (!validation.valid) {
+      Alert.alert("Validation Error", validation.message);
 
       return;
     }
 
     const updated = updateHabit(habit.id, {
-      title,
-      description,
-      reminderTime,
+      title: title.trim(),
+
+      description: description.trim(),
+
+      reminderTime: reminderTime.trim(),
+
       image,
     });
 

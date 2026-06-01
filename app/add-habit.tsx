@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+
 import {
   Alert,
   Image,
@@ -14,12 +15,7 @@ import * as ImagePicker from "expo-image-picker";
 
 import { useHabits } from "@/contexts/HabitContext";
 
-/*
-import {
-  requestNotificationPermission,
-  scheduleHabitNotification,
-} from "@/services/notification";
-*/
+import { validateHabit } from "@/utils/validation";
 
 export default function AddHabitScreen() {
   const router = useRouter();
@@ -57,16 +53,21 @@ export default function AddHabitScreen() {
   };
 
   const handleAddHabit = () => {
-    if (!title.trim()) {
-      Alert.alert("Error", "Habit title is required");
+    const validation = validateHabit(title, description, reminderTime);
+
+    if (!validation.valid) {
+      Alert.alert("Validation Error", validation.message);
 
       return;
     }
 
     const added = addHabit({
-      title,
-      description,
-      reminderTime,
+      title: title.trim(),
+
+      description: description.trim(),
+
+      reminderTime: reminderTime.trim(),
+
       image,
     });
 

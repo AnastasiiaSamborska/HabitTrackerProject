@@ -3,7 +3,7 @@ import { warningFeedback } from "@/services/haptics";
 
 import { useRouter } from "expo-router";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -32,46 +32,58 @@ export default function HomeScreen() {
 
   const [filter, setFilter] = useState<"all" | "completed" | "active">("all");
 
-  const filteredHabits = habits.filter((habit) => {
-    const matchesSearch = habit.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  const filteredHabits = useMemo(() => {
+    return habits.filter((habit) => {
+      const matchesSearch = habit.title
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-    const matchesFilter =
-      filter === "all" ||
-      (filter === "completed" && habit.completedToday) ||
-      (filter === "active" && !habit.completedToday);
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "completed" && habit.completedToday) ||
+        (filter === "active" && !habit.completedToday);
 
-    return matchesSearch && matchesFilter;
-  });
+      return matchesSearch && matchesFilter;
+    });
+  }, [habits, search, filter]);
 
-  const handleDelete = (id: string) => {
-    warningFeedback();
+  const handleDelete = useCallback(
+    (id: string) => {
+      warningFeedback();
 
-    Alert.alert("Delete Habit", "Are you sure you want to delete this habit?", [
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
+      Alert.alert(
+        "Delete Habit",
+        "Are you sure you want to delete this habit?",
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
 
-      {
-        text: "Delete",
-        style: "destructive",
+          {
+            text: "Delete",
+            style: "destructive",
 
-        onPress: () => {
-          deleteHabit(id);
-        },
-      },
-    ]);
-  };
+            onPress: () => {
+              deleteHabit(id);
+            },
+          },
+        ],
+      );
+    },
+    [deleteHabit],
+  );
 
-  const renderRightActions = (id: string) => {
-    return (
-      <Pressable style={styles.deleteAction} onPress={() => handleDelete(id)}>
-        <Text style={styles.deleteText}>Delete</Text>
-      </Pressable>
-    );
-  };
+  const renderRightActions = useCallback(
+    (id: string) => {
+      return (
+        <Pressable style={styles.deleteAction} onPress={() => handleDelete(id)}>
+          <Text style={styles.deleteText}>Delete</Text>
+        </Pressable>
+      );
+    },
+    [handleDelete],
+  );
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -92,35 +104,21 @@ export default function HomeScreen() {
             />
 
             <View style={styles.filterRow}>
-              <Pressable
-                style={[
-                  styles.filterButton,
-                  filter === "all" && styles.activeFilter,
-                ]}
-                onPress={() => setFilter("all")}
-              >
-                <Text style={styles.filterText}>All</Text>
-              </Pressable>
+              {["all", "completed", "active"].map((item) => (
+                <Pressable
+                  key={item}
+                  style={[
+                    styles.filterButton,
 
-              <Pressable
-                style={[
-                  styles.filterButton,
-                  filter === "completed" && styles.activeFilter,
-                ]}
-                onPress={() => setFilter("completed")}
-              >
-                <Text style={styles.filterText}>Completed</Text>
-              </Pressable>
-
-              <Pressable
-                style={[
-                  styles.filterButton,
-                  filter === "active" && styles.activeFilter,
-                ]}
-                onPress={() => setFilter("active")}
-              >
-                <Text style={styles.filterText}>Active</Text>
-              </Pressable>
+                    filter === item && styles.activeFilter,
+                  ]}
+                  onPress={() =>
+                    setFilter(item as "all" | "completed" | "active")
+                  }
+                >
+                  <Text style={styles.filterText}>{item}</Text>
+                </Pressable>
+              ))}
             </View>
 
             {filteredHabits.length === 0 ? (
@@ -129,6 +127,9 @@ export default function HomeScreen() {
               <FlatList
                 data={filteredHabits}
                 keyExtractor={(item) => item.id}
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                removeClippedSubviews={true}
                 contentContainerStyle={styles.list}
                 renderItem={({ item }) => (
                   <Swipeable
@@ -250,10 +251,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     marginBottom: 14,
-
     flexDirection: "row",
     alignItems: "center",
-
     elevation: 3,
   },
 
