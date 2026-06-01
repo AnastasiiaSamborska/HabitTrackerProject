@@ -1,50 +1,302 @@
-# Welcome to your Expo app 👋
+# Habit Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Habit Tracker is a React Native mobile application for building and maintaining daily habits.
+Users can create personal habits, track daily progress, monitor streaks, view statistics, and stay motivated with daily quotes.
 
-## Get started
+## Developed by:
 
-1. Install dependencies
+Name and Surname: Anastasiia Samborska
+Student id: 55936
+Group: Mobile devices programming languages L1
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## Screenshots
 
-   ```bash
-   npx expo start
-   ```
+### Home Screen
 
-In the output, you'll find options to open the app in a
+![Home Screen](screenshots/home.jpg)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Habit Details
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+![Habit Details](screenshots/details.jpg)
 
-## Get a fresh project
+### Statistics
 
-When you're ready, run:
+![Statistics](screenshots/statistics.jpg)
 
-```bash
-npm run reset-project
-```
+### Profile
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+![Profile](screenshots/profile.jpg)
 
-## Learn more
+### Catalog
 
-To learn more about developing your project with Expo, look at the following resources:
+![Catalog](screenshots/catalog.jpg)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+# Features
 
-Join our community of developers creating universal apps.
+## Habit Creation and Management
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The application allows users to create and manage personal habits.
+
+Users can:
+
+- Create new habits with a custom title and description
+- Edit existing habit information
+- Delete habits that are no longer needed
+- Prevent duplicate habit creation using validation
+- Add optional reminder time for each habit
+- Attach custom images from the device gallery
+
+---
+
+## Daily Habit Tracking
+
+Users can track their daily habit progress.
+
+The application allows users to:
+
+- Mark a habit as completed for the current day
+- Undo today's completion
+- Automatically save completed dates
+- View whether a habit was completed today
+
+## The app stores completion history and uses it to calculate user progress.
+
+## Streak System
+
+The application includes a habit streak calculation system.
+
+Implemented functionality:
+
+- Calculates current active streak
+- Tracks the longest achieved streak
+- Automatically resets streak when days are missed
+- Updates streak after completing or undoing a habit
+
+## The streak system is based on stored completion dates instead of simple counters, which keeps the progress accurate after reopening the app.
+
+## Habit Search and Filtering
+
+The Home screen provides tools for quickly finding habits.
+
+Implemented:
+
+### Search
+
+Users can search habits by title.
+
+Search updates automatically while typing.
+
+### Filters
+
+Users can filter habits by:
+
+- All habits
+- Completed habits
+- Active habits
+
+---
+
+## Habit Catalog
+
+The application includes a predefined catalog of recommended habits.
+
+Users can:
+
+- Browse suggested habits
+- Add catalog habits with one click
+- Avoid adding the same habit twice
+
+## The catalog helps new users start using the application faster.
+
+## Statistics Dashboard
+
+The Statistics screen provides an overview of user progress.
+
+Displayed information:
+
+- Total number of habits
+- Completed habits
+- Active habits
+- Habit progress statistics (progress chart and calendar)
+
+Progress chart displays habit completion statistics.
+Calendar displays days when habits were completed.
+Statistics are calculated dynamically based on saved habit data.
+
+Implemented with:
+
+- React Native Chart Kit
+- React Native SVG
+- React Native Calendars
+
+---
+
+## Profile Screen
+
+The Profile screen contains application information and user options.
+
+Features:
+
+- Application information
+- Current version
+- Developer information
+- Daily motivational quote
+- Clear all application data option
+
+---
+
+## External API Integration
+
+The application integrates an external motivational quotes API.
+
+The API feature includes:
+
+- Fetching daily motivational quotes
+- Displaying quote text and author
+- Handling loading state
+- Handling API errors
+
+Implementation details:
+
+- REST API
+- fetch()
+- async/await
+- TypeScript interfaces for API response
+
+---
+
+## Offline Data Storage
+
+The application supports offline usage.
+
+All habit data is stored locally using AsyncStorage.
+
+Saved information:
+
+- Created habits
+- Images
+- Completion history
+- Streak information
+- Reminder data
+
+## Users can close and reopen the application without losing progress.
+
+## Image Support
+
+The application integrates native image functionality.
+
+Users can:
+
+- Open device gallery
+- Select habit images
+- Save selected images
+- Display images inside habit cards and details
+
+Used technology:
+
+- Expo Image Picker
+
+---
+
+## Haptic Feedback
+
+The application uses native device feedback.
+
+Implemented for:
+
+- Important user actions
+- Delete actions
+- Better interaction experience
+
+Used technology:
+
+- Expo Haptics
+
+---
+
+## Swipe Actions
+
+The application supports gesture based interactions.
+
+Users can:
+
+- Swipe habit cards
+- Quickly delete habits
+
+Used technology:
+
+- React Native Gesture Handler
+
+---
+
+## Validation and Error Handling
+
+The project includes input validation and error handling.
+
+Validation covers:
+
+- Empty habit titles
+- Incorrect input
+- Duplicate habits
+- Invalid reminder format
+
+Error handling includes:
+
+- Storage errors
+- API request errors
+- Invalid user actions
+
+---
+
+## Performance Optimization
+
+The application includes React performance improvements.
+
+Implemented:
+
+- useMemo for expensive filtering operations
+- useCallback for optimized function references
+- Optimized FlatList rendering
+- Component separation
+
+---
+
+# Tech Stack
+
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- React Context API
+- AsyncStorage
+- Jest
+- REST API
+- React Native Gesture Handler
+
+---
+
+# Native Features
+
+The application uses device features:
+
+- Image Picker
+- Gallery access
+- Haptic feedback
+
+---
+
+# Testing
+
+The project includes automated tests using Jest.
+
+Test coverage:
+
+- Validation logic
+- Storage service
+- External API handling
+
+---
