@@ -1,5 +1,13 @@
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, StyleSheet, Text } from "react-native";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useHabits } from "@/contexts/HabitContext";
@@ -27,11 +35,22 @@ export default function HomeScreen() {
               style={styles.habitCard}
               onPress={() => router.push(`/habit/${item.id}`)}
             >
-              <Text style={styles.habitTitle}>{item.title}</Text>
+              {item.image && (
+                <Image
+                  source={{
+                    uri: item.image,
+                  }}
+                  style={styles.habitImage}
+                />
+              )}
 
-              <Text style={styles.streakText}>
-                Current streak: {item.currentStreak}
-              </Text>
+              <View style={styles.habitInfo}>
+                <Text style={styles.habitTitle}>{item.title}</Text>
+
+                <Text style={styles.streakText}>
+                  Current streak: {item.currentStreak}
+                </Text>
+              </View>
             </Pressable>
           )}
         />
@@ -76,19 +95,36 @@ const styles = StyleSheet.create({
 
   habitCard: {
     backgroundColor: "white",
-    padding: 18,
+    padding: 14,
     borderRadius: 16,
     marginBottom: 14,
 
+    flexDirection: "row",
+    alignItems: "center",
+
     shadowColor: "#000",
+
     shadowOffset: {
       width: 0,
       height: 2,
     },
+
     shadowOpacity: 0.08,
+
     shadowRadius: 4,
 
     elevation: 3,
+  },
+
+  habitImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 12,
+    marginRight: 14,
+  },
+
+  habitInfo: {
+    flex: 1,
   },
 
   habitTitle: {

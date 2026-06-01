@@ -2,12 +2,15 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+
+import * as ImagePicker from "expo-image-picker";
 
 import { useHabits } from "@/contexts/HabitContext";
 
@@ -34,6 +37,30 @@ export default function EditHabitScreen() {
 
   const [reminderTime, setReminderTime] = useState(habit.reminderTime || "");
 
+  const [image, setImage] = useState<string | undefined>(habit.image);
+
+  const pickImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert("Permission required", "Gallery permission is required.");
+
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+
+      allowsEditing: true,
+
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
   const handleSave = () => {
     if (!title.trim()) {
       Alert.alert("Error", "Habit title is required");
@@ -45,6 +72,7 @@ export default function EditHabitScreen() {
       title,
       description,
       reminderTime,
+      image,
     });
 
     if (!updated) {
@@ -87,6 +115,19 @@ export default function EditHabitScreen() {
         onChangeText={setReminderTime}
       />
 
+      {image && (
+        <Image
+          source={{
+            uri: image,
+          }}
+          style={styles.image}
+        />
+      )}
+
+      <Pressable style={styles.imageButton} onPress={pickImage}>
+        <Text style={styles.buttonText}>Change Image</Text>
+      </Pressable>
+
       <Pressable style={styles.button} onPress={handleSave}>
         <Text style={styles.buttonText}>Save Changes</Text>
       </Pressable>
@@ -118,6 +159,21 @@ const styles = StyleSheet.create({
   descriptionInput: {
     height: 100,
     textAlignVertical: "top",
+  },
+
+  image: {
+    width: "100%",
+    height: 180,
+    borderRadius: 16,
+    marginBottom: 16,
+  },
+
+  imageButton: {
+    backgroundColor: "#4CAF50",
+    padding: 16,
+    borderRadius: 10,
+    alignItems: "center",
+    marginBottom: 12,
   },
 
   button: {

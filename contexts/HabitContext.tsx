@@ -62,6 +62,8 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
       completionDates: [],
 
       reminderTime: data.reminderTime,
+
+      image: data.image,
     };
 
     setHabits((prev) => [...prev, newHabit]);
@@ -91,6 +93,8 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
               description: data.description,
 
               reminderTime: data.reminderTime,
+
+              image: data.image,
             }
           : habit,
       ),
