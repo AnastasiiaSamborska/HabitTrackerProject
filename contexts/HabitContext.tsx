@@ -20,11 +20,49 @@ const HabitContext = createContext<HabitContextType | undefined>(undefined);
 export function HabitProvider({ children }: { children: React.ReactNode }) {
   const [habits, setHabits] = useState<Habit[]>([]);
 
+  const calculateCurrentStreak = (completionDates: string[]) => {
+    if (completionDates.length === 0) {
+      return 0;
+    }
+
+    const dates = [...completionDates].sort(
+      (a, b) => new Date(b).getTime() - new Date(a).getTime(),
+    );
+
+    let streak = 0;
+
+    const currentDate = new Date();
+
+    for (const date of dates) {
+      const expectedDate = currentDate.toISOString().split("T")[0];
+
+      if (date === expectedDate) {
+        streak++;
+
+        currentDate.setDate(currentDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+
+    return streak;
+  };
+
   useEffect(() => {
     async function fetchHabits() {
       const storedHabits = await loadHabits();
 
-      setHabits(storedHabits);
+      const today = new Date().toISOString().split("T")[0];
+
+      const updatedHabits = storedHabits.map((habit) => ({
+        ...habit,
+
+        completedToday: habit.completionDates.includes(today),
+
+        currentStreak: calculateCurrentStreak(habit.completionDates),
+      }));
+
+      setHabits(updatedHabits);
     }
 
     fetchHabits();
@@ -117,31 +155,35 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
         }
 
         if (habit.completedToday) {
+          const updatedDates = habit.completionDates.filter(
+            (date) => date !== today,
+          );
+
           return {
             ...habit,
 
             completedToday: false,
 
-            currentStreak: Math.max(0, habit.currentStreak - 1),
+            completionDates: updatedDates,
 
-            completionDates: habit.completionDates.filter(
-              (date) => date !== today,
-            ),
+            currentStreak: calculateCurrentStreak(updatedDates),
           };
         }
 
-        const newStreak = habit.currentStreak + 1;
+        const updatedDates = [...habit.completionDates, today];
+
+        const newStreak = calculateCurrentStreak(updatedDates);
 
         return {
           ...habit,
 
           completedToday: true,
 
+          completionDates: updatedDates,
+
           currentStreak: newStreak,
 
           longestStreak: Math.max(habit.longestStreak, newStreak),
-
-          completionDates: [...habit.completionDates, today],
         };
       }),
     );
