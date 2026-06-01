@@ -1,5 +1,8 @@
 import { useHabits } from "@/contexts/HabitContext";
+import { lightFeedback, warningFeedback } from "@/services/haptics";
+
 import { useLocalSearchParams, useRouter } from "expo-router";
+
 import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function HabitDetailsScreen() {
@@ -19,7 +22,15 @@ export default function HabitDetailsScreen() {
     );
   }
 
+  const handleComplete = () => {
+    lightFeedback();
+
+    toggleHabitCompletion(habit.id);
+  };
+
   const handleDelete = () => {
+    warningFeedback();
+
     Alert.alert("Delete Habit", "Are you sure you want to delete this habit?", [
       {
         text: "Cancel",
@@ -74,10 +85,7 @@ export default function HabitDetailsScreen() {
         </Text>
       </View>
 
-      <Pressable
-        style={styles.completeButton}
-        onPress={() => toggleHabitCompletion(habit.id)}
-      >
+      <Pressable style={styles.completeButton} onPress={handleComplete}>
         <Text style={styles.buttonText}>
           {habit.completedToday ? "Undo Completion" : "Complete Today"}
         </Text>
