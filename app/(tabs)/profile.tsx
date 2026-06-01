@@ -1,25 +1,27 @@
+import { useHabits } from "@/contexts/HabitContext";
+
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { clearHabits } from "@/services/storage";
-
 export default function ProfileScreen() {
+  const { clearAllHabits } = useHabits();
+
   const handleClearData = () => {
     Alert.alert("Clear Data", "Delete all saved habits?", [
       {
         text: "Cancel",
         style: "cancel",
       },
+
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          await clearHabits();
 
-          Alert.alert(
-            "Success",
-            "All habits were removed. Restart the app to see changes.",
-          );
+        onPress: () => {
+          clearAllHabits();
+
+          Alert.alert("Success", "All habits were removed.");
         },
       },
     ]);
@@ -76,11 +78,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
 
     shadowColor: "#000",
+
     shadowOffset: {
       width: 0,
       height: 2,
     },
+
     shadowOpacity: 0.08,
+
     shadowRadius: 4,
 
     elevation: 3,

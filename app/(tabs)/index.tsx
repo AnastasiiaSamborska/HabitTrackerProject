@@ -23,7 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function HomeScreen() {
   const router = useRouter();
 
-  const { habits, deleteHabit } = useHabits();
+  const { habits, deleteHabit, loading, error } = useHabits();
 
   const handleDelete = (id: string) => {
     warningFeedback();
@@ -38,7 +38,9 @@ export default function HomeScreen() {
         text: "Delete",
         style: "destructive",
 
-        onPress: () => deleteHabit(id),
+        onPress: () => {
+          deleteHabit(id);
+        },
       },
     ]);
   };
@@ -54,51 +56,61 @@ export default function HomeScreen() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>My Habits</Text>
-
-        {habits.length === 0 ? (
-          <Text style={styles.emptyText}>
-            No habits yet. Create your first habit!
-          </Text>
+        {loading ? (
+          <Text style={styles.centerText}>Loading habits...</Text>
+        ) : error ? (
+          <Text style={styles.errorText}>{error}</Text>
         ) : (
-          <FlatList
-            data={habits}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.list}
-            renderItem={({ item }) => (
-              <Swipeable renderRightActions={() => renderRightActions(item.id)}>
-                <Pressable
-                  style={styles.habitCard}
-                  onPress={() => router.push(`/habit/${item.id}`)}
-                >
-                  {item.image && (
-                    <Image
-                      source={{
-                        uri: item.image,
-                      }}
-                      style={styles.habitImage}
-                    />
-                  )}
+          <>
+            <Text style={styles.title}>My Habits</Text>
 
-                  <View style={styles.habitInfo}>
-                    <Text style={styles.habitTitle}>{item.title}</Text>
+            {habits.length === 0 ? (
+              <Text style={styles.emptyText}>
+                No habits yet. Create your first habit!
+              </Text>
+            ) : (
+              <FlatList
+                data={habits}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.list}
+                renderItem={({ item }) => (
+                  <Swipeable
+                    renderRightActions={() => renderRightActions(item.id)}
+                  >
+                    <Pressable
+                      style={styles.habitCard}
+                      onPress={() => router.push(`/habit/${item.id}`)}
+                    >
+                      {item.image && (
+                        <Image
+                          source={{
+                            uri: item.image,
+                          }}
+                          style={styles.habitImage}
+                        />
+                      )}
 
-                    <Text style={styles.streakText}>
-                      Current streak: {item.currentStreak}
-                    </Text>
-                  </View>
-                </Pressable>
-              </Swipeable>
+                      <View style={styles.habitInfo}>
+                        <Text style={styles.habitTitle}>{item.title}</Text>
+
+                        <Text style={styles.streakText}>
+                          Current streak: {item.currentStreak}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  </Swipeable>
+                )}
+              />
             )}
-          />
-        )}
 
-        <Pressable
-          style={styles.addButton}
-          onPress={() => router.push("/add-habit")}
-        >
-          <Text style={styles.addButtonText}>+ Add Habit</Text>
-        </Pressable>
+            <Pressable
+              style={styles.addButton}
+              onPress={() => router.push("/add-habit")}
+            >
+              <Text style={styles.addButtonText}>+ Add Habit</Text>
+            </Pressable>
+          </>
+        )}
       </SafeAreaView>
     </GestureHandlerRootView>
   );
@@ -117,6 +129,21 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 10,
     marginBottom: 25,
+  },
+
+  centerText: {
+    flex: 1,
+    textAlign: "center",
+    textAlignVertical: "center",
+    fontSize: 18,
+  },
+
+  errorText: {
+    flex: 1,
+    textAlign: "center",
+    textAlignVertical: "center",
+    color: "red",
+    fontSize: 18,
   },
 
   list: {

@@ -6,13 +6,30 @@ import {
   Text,
   View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useHabits } from "@/contexts/HabitContext";
 import { catalogHabits } from "@/data/CatalogHabits";
 
 export default function CatalogScreen() {
-  const { habits, addHabit } = useHabits();
+  const { habits, addHabit, loading, error } = useHabits();
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.centerText}>Loading catalog...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.errorText}>{error}</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -42,6 +59,7 @@ export default function CatalogScreen() {
                 onPress={() => {
                   addHabit({
                     title: item.title,
+
                     description: item.description,
                   });
                 }}
@@ -65,6 +83,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
 
+  centerText: {
+    flex: 1,
+    textAlign: "center",
+    textAlignVertical: "center",
+    fontSize: 18,
+  },
+
+  errorText: {
+    flex: 1,
+    textAlign: "center",
+    textAlignVertical: "center",
+    color: "red",
+    fontSize: 18,
+  },
+
   title: {
     fontSize: 32,
     fontWeight: "bold",
@@ -84,11 +117,14 @@ const styles = StyleSheet.create({
     overflow: "hidden",
 
     shadowColor: "#000",
+
     shadowOffset: {
       width: 0,
       height: 2,
     },
+
     shadowOpacity: 0.08,
+
     shadowRadius: 4,
 
     elevation: 3,

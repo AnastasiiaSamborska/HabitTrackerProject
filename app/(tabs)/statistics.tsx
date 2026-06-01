@@ -5,7 +5,23 @@ import { BarChart } from "react-native-chart-kit";
 import { useHabits } from "@/contexts/HabitContext";
 
 export default function StatisticsScreen() {
-  const { habits } = useHabits();
+  const { habits, loading, error } = useHabits();
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.centerText}>Loading statistics...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
 
   const totalHabits = habits.length;
 
@@ -86,7 +102,9 @@ export default function StatisticsScreen() {
           fromZero
           chartConfig={{
             backgroundColor: "#ffffff",
+
             backgroundGradientFrom: "#ffffff",
+
             backgroundGradientTo: "#ffffff",
 
             decimalPlaces: 0,
@@ -102,22 +120,7 @@ export default function StatisticsScreen() {
       <Text style={styles.calendarTitle}>Activity Calendar</Text>
 
       <View style={styles.calendarContainer}>
-        <Calendar
-          markedDates={markedDates}
-          hideExtraDays
-          enableSwipeMonths
-          theme={{
-            todayTextColor: "#2196F3",
-
-            selectedDayBackgroundColor: "#4CAF50",
-
-            textDayFontSize: 14,
-
-            textMonthFontSize: 16,
-
-            textDayHeaderFontSize: 12,
-          }}
-        />
+        <Calendar markedDates={markedDates} hideExtraDays enableSwipeMonths />
       </View>
 
       <View style={styles.statsRow}>
@@ -150,6 +153,22 @@ const styles = StyleSheet.create({
     backgroundColor: "#F8F9FA",
   },
 
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#F8F9FA",
+  },
+
+  centerText: {
+    fontSize: 18,
+  },
+
+  errorText: {
+    fontSize: 18,
+    color: "red",
+  },
+
   title: {
     fontSize: 32,
     fontWeight: "bold",
@@ -168,18 +187,6 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     borderRadius: 16,
     paddingVertical: 10,
-
-    shadowColor: "#000",
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.08,
-
-    shadowRadius: 4,
-
     elevation: 3,
   },
 
@@ -200,18 +207,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 6,
     marginBottom: 20,
-
-    shadowColor: "#000",
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.08,
-
-    shadowRadius: 4,
-
     elevation: 3,
   },
 
@@ -227,18 +222,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     marginHorizontal: 4,
-
-    shadowColor: "#000",
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.08,
-
-    shadowRadius: 4,
-
     elevation: 3,
   },
 

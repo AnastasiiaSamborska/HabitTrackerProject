@@ -6,6 +6,10 @@ import { Habit, HabitData } from "@/types/habit";
 interface HabitContextType {
   habits: Habit[];
 
+  loading: boolean;
+
+  error: string | null;
+
   addHabit: (data: HabitData) => boolean;
 
   updateHabit: (id: string, data: HabitData) => boolean;
@@ -13,12 +17,18 @@ interface HabitContextType {
   deleteHabit: (id: string) => void;
 
   toggleHabitCompletion: (id: string) => void;
+
+  clearAllHabits: () => void;
 }
 
 const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
 export function HabitProvider({ children }: { children: React.ReactNode }) {
   const [habits, setHabits] = useState<Habit[]>([]);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState<string | null>(null);
 
   const calculateCurrentStreak = (completionDates: string[]) => {
     if (completionDates.length === 0) {
@@ -50,19 +60,29 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function fetchHabits() {
-      const storedHabits = await loadHabits();
+      try {
+        setLoading(true);
 
-      const today = new Date().toISOString().split("T")[0];
+        const storedHabits = await loadHabits();
 
-      const updatedHabits = storedHabits.map((habit) => ({
-        ...habit,
+        const today = new Date().toISOString().split("T")[0];
 
-        completedToday: habit.completionDates.includes(today),
+        const updatedHabits = storedHabits.map((habit) => ({
+          ...habit,
 
-        currentStreak: calculateCurrentStreak(habit.completionDates),
-      }));
+          completedToday: habit.completionDates.includes(today),
 
-      setHabits(updatedHabits);
+          currentStreak: calculateCurrentStreak(habit.completionDates),
+        }));
+
+        setHabits(updatedHabits);
+
+        setError(null);
+      } catch (error) {
+        setError("Failed to load habits");
+      } finally {
+        setLoading(false);
+      }
     }
 
     fetchHabits();
@@ -145,6 +165,10 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     setHabits((prev) => prev.filter((habit) => habit.id !== id));
   };
 
+  const clearAllHabits = () => {
+    setHabits([]);
+  };
+
   const toggleHabitCompletion = (id: string) => {
     const today = new Date().toISOString().split("T")[0];
 
@@ -193,10 +217,13 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     <HabitContext.Provider
       value={{
         habits,
+        loading,
+        error,
         addHabit,
         updateHabit,
         deleteHabit,
         toggleHabitCompletion,
+        clearAllHabits,
       }}
     >
       {children}
