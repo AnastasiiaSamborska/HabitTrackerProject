@@ -1,3 +1,5 @@
+import QuoteCard from "@/components/QuoteCard";
+
 import { useHabits } from "@/contexts/HabitContext";
 
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
@@ -30,6 +32,8 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Profile</Text>
+
+      <QuoteCard />
 
       <View style={styles.card}>
         <Text style={styles.label}>Application</Text>
@@ -68,7 +72,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginTop: 10,
-    marginBottom: 25,
+    marginBottom: 20,
   },
 
   card: {
