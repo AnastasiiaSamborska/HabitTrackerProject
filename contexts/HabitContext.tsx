@@ -1,6 +1,10 @@
+// Need review
 import React, { createContext, useContext, useEffect, useState } from "react";
 
+import * as Crypto from "expo-crypto";
+
 import { loadHabits, saveHabits } from "@/services/storage";
+
 import { Habit, HabitData } from "@/types/habit";
 
 interface HabitContextType {
@@ -23,10 +27,22 @@ interface HabitContextType {
 
 const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export function HabitProvider({ children }: { children: React.ReactNode }) {
   const [habits, setHabits] = useState<Habit[]>([]);
 
   const [loading, setLoading] = useState(true);
+
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +60,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     const currentDate = new Date();
 
     for (const date of dates) {
-      const expectedDate = currentDate.toISOString().split("T")[0];
+      const expectedDate = formatLocalDate(currentDate);
 
       if (date === expectedDate) {
         streak++;
@@ -65,7 +81,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
         const storedHabits = await loadHabits();
 
-        const today = new Date().toISOString().split("T")[0];
+        const today = formatLocalDate(new Date());
 
         const updatedHabits = storedHabits.map((habit) => ({
           ...habit,
@@ -77,8 +93,10 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
         setHabits(updatedHabits);
 
+        setHasLoaded(true);
+
         setError(null);
-      } catch (error) {
+      } catch {
         setError("Failed to load habits");
       } finally {
         setLoading(false);
@@ -89,8 +107,10 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    saveHabits(habits);
-  }, [habits]);
+    if (hasLoaded) {
+      saveHabits(habits);
+    }
+  }, [habits, hasLoaded]);
 
   const addHabit = (data: HabitData): boolean => {
     const alreadyExists = habits.some(
@@ -103,7 +123,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     }
 
     const newHabit: Habit = {
-      id: Date.now().toString(),
+      id: Crypto.randomUUID(),
 
       title: data.title.trim(),
 
@@ -118,8 +138,6 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
       completedToday: false,
 
       completionDates: [],
-
-      reminderTime: data.reminderTime?.trim(),
 
       image: data.image,
     };
@@ -150,8 +168,6 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
 
               description: data.description?.trim(),
 
-              reminderTime: data.reminderTime?.trim(),
-
               image: data.image,
             }
           : habit,
@@ -170,7 +186,7 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleHabitCompletion = (id: string) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = formatLocalDate(new Date());
 
     setHabits((prev) =>
       prev.map((habit) => {

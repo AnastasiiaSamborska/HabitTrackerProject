@@ -1,3 +1,4 @@
+// Need review
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
@@ -26,8 +27,6 @@ export default function AddHabitScreen() {
 
   const [description, setDescription] = useState("");
 
-  const [reminderTime, setReminderTime] = useState("");
-
   const [image, setImage] = useState<string | undefined>();
 
   const pickImage = async () => {
@@ -40,7 +39,7 @@ export default function AddHabitScreen() {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
 
       allowsEditing: true,
 
@@ -53,7 +52,7 @@ export default function AddHabitScreen() {
   };
 
   const handleAddHabit = () => {
-    const validation = validateHabit(title, description, reminderTime);
+    const validation = validateHabit(title, description);
 
     if (!validation.valid) {
       Alert.alert("Validation Error", validation.message);
@@ -65,8 +64,6 @@ export default function AddHabitScreen() {
       title: title.trim(),
 
       description: description.trim(),
-
-      reminderTime: reminderTime.trim(),
 
       image,
     });
@@ -102,13 +99,6 @@ export default function AddHabitScreen() {
         value={description}
         onChangeText={setDescription}
         multiline
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Reminder time (e.g. 20:00)"
-        value={reminderTime}
-        onChangeText={setReminderTime}
       />
 
       {image && (

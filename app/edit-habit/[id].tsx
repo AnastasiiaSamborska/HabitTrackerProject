@@ -1,3 +1,4 @@
+// Need review
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 
@@ -15,16 +16,18 @@ import * as ImagePicker from "expo-image-picker";
 
 import { useHabits } from "@/contexts/HabitContext";
 
+import { Habit } from "@/types/habit";
+
 import { validateHabit } from "@/utils/validation";
 
 export default function EditHabitScreen() {
   const { id } = useLocalSearchParams();
 
-  const router = useRouter();
+  const { habits } = useHabits();
 
-  const { habits, updateHabit } = useHabits();
+  const habitId = Array.isArray(id) ? id[0] : id;
 
-  const habit = habits.find((habit) => habit.id === id);
+  const habit = habits.find((habit) => habit.id === habitId);
 
   if (!habit) {
     return (
@@ -34,11 +37,17 @@ export default function EditHabitScreen() {
     );
   }
 
+  return <EditHabitForm habit={habit} />;
+}
+
+function EditHabitForm({ habit }: { habit: Habit }) {
+  const router = useRouter();
+
+  const { updateHabit } = useHabits();
+
   const [title, setTitle] = useState(habit.title);
 
   const [description, setDescription] = useState(habit.description || "");
-
-  const [reminderTime, setReminderTime] = useState(habit.reminderTime || "");
 
   const [image, setImage] = useState<string | undefined>(habit.image);
 
@@ -52,7 +61,7 @@ export default function EditHabitScreen() {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
 
       allowsEditing: true,
 
@@ -65,7 +74,7 @@ export default function EditHabitScreen() {
   };
 
   const handleSave = () => {
-    const validation = validateHabit(title, description, reminderTime);
+    const validation = validateHabit(title, description);
 
     if (!validation.valid) {
       Alert.alert("Validation Error", validation.message);
@@ -77,8 +86,6 @@ export default function EditHabitScreen() {
       title: title.trim(),
 
       description: description.trim(),
-
-      reminderTime: reminderTime.trim(),
 
       image,
     });
@@ -114,13 +121,6 @@ export default function EditHabitScreen() {
         value={description}
         onChangeText={setDescription}
         multiline
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Reminder time (e.g. 20:00)"
-        value={reminderTime}
-        onChangeText={setReminderTime}
       />
 
       {image && (

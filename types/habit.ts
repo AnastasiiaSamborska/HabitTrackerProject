@@ -7,13 +7,11 @@ export interface Habit {
   longestStreak: number;
   completedToday: boolean;
   completionDates: string[];
-  reminderTime?: string;
   image?: string;
 }
 
 export interface HabitData {
   title: string;
   description?: string;
-  reminderTime?: string;
   image?: string;
 }

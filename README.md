@@ -47,7 +47,6 @@ Users can:
 - Edit existing habit information
 - Delete habits that are no longer needed
 - Prevent duplicate habit creation using validation
-- Add optional reminder time for each habit
 - Attach custom images from the device gallery
 
 ---
@@ -181,7 +180,6 @@ Saved information:
 - Images
 - Completion history
 - Streak information
-- Reminder data
 
 ## Users can close and reopen the application without losing progress.
 

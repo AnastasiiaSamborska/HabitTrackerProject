@@ -1,3 +1,4 @@
+// Need review
 import { Quote } from "@/types/quote";
 
 export async function getDailyQuote(): Promise<Quote> {
@@ -10,8 +11,21 @@ export async function getDailyQuote(): Promise<Quote> {
 
     const data = await response.json();
 
-    return data[0];
-  } catch (error) {
+    if (
+      !Array.isArray(data) ||
+      data.length === 0 ||
+      typeof data[0].q !== "string" ||
+      typeof data[0].a !== "string"
+    ) {
+      throw new Error("Invalid quote format");
+    }
+
+    return {
+      q: data[0].q,
+
+      a: data[0].a,
+    };
+  } catch {
     throw new Error("Could not fetch daily quote");
   }
 }

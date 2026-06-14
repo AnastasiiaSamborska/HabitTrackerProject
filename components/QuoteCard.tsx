@@ -1,4 +1,5 @@
 import { getDailyQuote } from "@/services/quotesApi";
+
 import { Quote } from "@/types/quote";
 
 import { useEffect, useState } from "react";
@@ -10,14 +11,16 @@ export default function QuoteCard() {
 
   const [loading, setLoading] = useState(true);
 
+  const [error, setError] = useState(false);
+
   useEffect(() => {
     async function loadQuote() {
       try {
         const data = await getDailyQuote();
 
         setQuote(data);
-      } catch (error) {
-        console.error("Quote loading error:", error);
+      } catch {
+        setError(true);
       } finally {
         setLoading(false);
       }
@@ -34,8 +37,12 @@ export default function QuoteCard() {
     );
   }
 
-  if (!quote) {
-    return null;
+  if (error || !quote) {
+    return (
+      <View style={styles.card}>
+        <Text style={styles.quote}>Keep building good habits 🌱</Text>
+      </View>
+    );
   }
 
   return (
@@ -50,8 +57,11 @@ export default function QuoteCard() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "white",
+
     padding: 16,
+
     borderRadius: 16,
+
     marginBottom: 16,
 
     elevation: 3,
@@ -59,13 +69,17 @@ const styles = StyleSheet.create({
 
   quote: {
     fontSize: 16,
+
     fontStyle: "italic",
+
     marginBottom: 8,
   },
 
   author: {
     fontSize: 14,
+
     color: "#666",
+
     textAlign: "right",
   },
 });

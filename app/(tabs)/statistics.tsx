@@ -1,8 +1,22 @@
+// Need review
 import { Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
+
 import { Calendar } from "react-native-calendars";
+import { MarkedDates } from "react-native-calendars/src/types";
+
 import { BarChart } from "react-native-chart-kit";
 
 import { useHabits } from "@/contexts/HabitContext";
+
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
 
 export default function StatisticsScreen() {
   const { habits, loading, error } = useHabits();
@@ -32,7 +46,7 @@ export default function StatisticsScreen() {
       ? Math.max(...habits.map((habit) => habit.longestStreak))
       : 0;
 
-  const last7Days = [];
+  const last7Days: Date[] = [];
 
   for (let i = 6; i >= 0; i--) {
     const date = new Date();
@@ -49,7 +63,7 @@ export default function StatisticsScreen() {
   );
 
   const weeklyData = last7Days.map((date) => {
-    const dateString = date.toISOString().split("T")[0];
+    const dateString = formatLocalDate(date);
 
     let completedCount = 0;
 
@@ -72,12 +86,13 @@ export default function StatisticsScreen() {
     ],
   };
 
-  const markedDates: Record<string, any> = {};
+  const markedDates: MarkedDates = {};
 
   habits.forEach((habit) => {
     habit.completionDates.forEach((date) => {
       markedDates[date] = {
         selected: true,
+
         selectedColor: "#4CAF50",
       };
     });

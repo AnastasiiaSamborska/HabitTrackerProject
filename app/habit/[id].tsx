@@ -79,10 +79,6 @@ export default function HabitDetailsScreen() {
         <Text style={styles.infoText}>
           Completed today: {habit.completedToday ? "Yes" : "No"}
         </Text>
-
-        <Text style={styles.infoText}>
-          Daily reminder: {habit.reminderTime || "Not set"}
-        </Text>
       </View>
 
       <Pressable style={styles.completeButton} onPress={handleComplete}>
